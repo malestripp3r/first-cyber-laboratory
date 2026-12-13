@@ -4,8 +4,6 @@
 
 Mettre en place une chaîne de détection réseau de bout en bout : une reconnaissance TCP est effectuée depuis Kali Linux, inspectée par Suricata sur OPNsense, puis centralisée dans Wazuh.
 
-**Statut : scénario 10 validé le 13 décembre 2026.**
-
 ## 2. Environnement
 
 | Composant | Rôle | Adresse / interface |
