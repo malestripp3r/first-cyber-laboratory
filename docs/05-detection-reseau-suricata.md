@@ -134,7 +134,7 @@ Le scan a produit une alerte Suricata puis une alerte **Wazuh `100150`, niveau 8
 
 Le champ `allowed` signifie que l'IDS n'a pas bloqué ce paquet. La catégorie *Attempted Information Leak* appartient à la classification de la signature et **ne prouve pas une exfiltration**. L'activité correspond ici à une reconnaissance contrôlée, sans exploitation ni compromission démontrée.
 
-## 7. Conclusion et limites
+## 7. Conclusion
 
 **Résultat : détection réseau et centralisation SIEM validées.** La chaîne KALI01 → OPNsense/Suricata → agent Wazuh → WAZUH01 fonctionne, et la règle personnalisée `100150` reconnaît la signature Nmap ciblée.
 
