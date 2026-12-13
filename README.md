@@ -29,16 +29,15 @@ Ce dépôt GitHub servira à documenter les différentes étapes du projet, les 
 
 - Virtualisation : VirtualBox
 - Pare-feu et segmentation : OPNsense
-- Systèmes : Windows Server 2025, Windows 11, Ubuntu 24.04 LTS
+- Détection réseau : Suricata (IDS, signatures Emerging Threats Open)
+- Systèmes : Windows Server 2025, Windows 11, Ubuntu 24.04 LTS, Kali Linux
 - Services : Active Directory Domain Services, DNS, GPO
 - Journalisation : Windows Event Logs, Sysmon, PowerShell Script Block Logging
-- SIEM : Wazuh (Manager, Indexer, Dashboard et agent Windows)
+- SIEM : Wazuh (Manager, Indexer, Dashboard et agents Windows/OPNsense)
 
 
 ## Technologies et travaux prévus
 
-- Kali Linux pour les simulations d'attaques
-- Suricata pour la détection réseau
 - Détection avancée des menaces
 - Investigation et réponse aux incidents
 - Automatisation avec Python, PowerShell et Bash
@@ -51,4 +50,5 @@ Ce dépôt GitHub servira à documenter les différentes étapes du projet, les 
 - [Infrastructure Windows et supervision](docs/02-infrastructure-et-supervision.md)
 - [Scénarios de détection SOC](docs/03-scenarios-detection.md)
 - [Surveillance Active Directory et Kerberos](docs/04-surveillance-active-directory.md)
+- [Détection réseau avec Suricata, Kali et Wazuh — Scénario 10](docs/05-detection-reseau-suricata.md)
 
