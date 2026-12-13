@@ -50,5 +50,5 @@ Ce dépôt GitHub servira à documenter les différentes étapes du projet, les 
 - [Infrastructure Windows et supervision](docs/02-infrastructure-et-supervision.md)
 - [Scénarios de détection SOC](docs/03-scenarios-detection.md)
 - [Surveillance Active Directory et Kerberos](docs/04-surveillance-active-directory.md)
-- [Détection réseau avec Suricata, Kali et Wazuh — Scénario 10](docs/05-detection-reseau-suricata.md)
+- [Détection réseau avec Suricata, Kali et Wazuh](docs/05-detection-reseau-suricata.md)
 
