@@ -2,9 +2,7 @@
 
 ## 1. Objectif
 
-Mettre en place une chaîne de détection réseau de bout en bout : une reconnaissance TCP est effectuée depuis Kali Linux, inspectée par Suricata sur OPNsense, puis centralisée et enrichie dans Wazuh.
-
-Ce scénario complète la supervision Windows et Active Directory par une source de télémétrie réseau. Tous les tests sont réalisés sur les machines du homelab.
+Mettre en place une chaîne de détection réseau de bout en bout : une reconnaissance TCP est effectuée depuis Kali Linux, inspectée par Suricata sur OPNsense, puis centralisée dans Wazuh.
 
 **Statut : scénario 10 validé le 13 décembre 2026.**
 
@@ -35,8 +33,6 @@ Une règle OPNsense sur l'interface ATTACK autorise les communications **TCP de 
 
 - Capture mode : `PCAP live mode (IDS)`.
 - Interfaces surveillées : `LAN` (`em1`) et `ATTACK` (`em4`).
-- Source des signatures : Emerging Threats Open, ensemble `emerging-scan.rules`.
-- Signature retenue : **SID `2009582` — `ET SCAN NMAP -sS window 1024`**, avec action `Alert`.
 
 Les variables réseau ont été adaptées afin de distinguer les réseaux à protéger du réseau d'attaque :
 
@@ -69,16 +65,21 @@ Depuis KALI01, le scan SYN a été exécuté uniquement contre DC01 :
 ```bash
 sudo nmap -n -sS -Pn -p 53,88,135,389,445 --reason 10.10.20.10
 ```
+<img width="605" height="190" alt="image" src="https://github.com/user-attachments/assets/d8adab34-2278-4412-85fb-6ee9d6098f5f" />
+
+
 
 `-n` désactive la résolution DNS, `-sS` réalise un scan SYN, `-Pn` ignore la découverte d'hôte et `--reason` précise l'origine des états de ports. Les cinq ports ciblés ont répondu `open` avec `syn-ack` lors du test réussi.
 
-Avant correction de la politique réseau, Nmap retournait `filtered` pour les mêmes ports. L'analyse de **Firewall → Log Files → Live View** montrait des paquets `10.10.50.10 -> 10.10.20.10` bloqués par `Default deny / state violation rule`. L'ajout d'une règle TCP limitée à KALI01 et DC01 sur l'interface ATTACK a permis le passage du trafic.
 
 La capture suivante a confirmé la présence des paquets sur l'interface surveillée :
 
 ```sh
 tcpdump -ni em4 'src host 10.10.50.10 and dst host 10.10.20.10 and tcp' -c 10
 ```
+
+<img width="812" height="487" alt="image" src="https://github.com/user-attachments/assets/136b42c5-f81a-42a6-8b32-5055c769192f" />
+
 
 Les requêtes SYN ont été observées notamment vers les ports TCP 53, 88, 135, 389 et 445.
 
@@ -101,18 +102,17 @@ Règle enregistrée dans `/var/ossec/etc/rules/local_rules.xml` sur WAZUH01 :
 </group>
 ```
 
-La syntaxe a été contrôlée, puis le manager redémarré :
-
-```bash
-sudo /var/ossec/bin/wazuh-analysisd -t
-sudo systemctl restart wazuh-manager
-```
-
 Une copie de la règle est conservée dans [`rules/suricata-nmap.xml`](../rules/suricata-nmap.xml).
 
 ## 6. Résultats et investigation SOC
 
 Le scan a produit une alerte Suricata puis une alerte **Wazuh `100150`, niveau 8**, visible dans **Threat Hunting**.
+<img width="999" height="171" alt="image" src="https://github.com/user-attachments/assets/f4b41094-7c34-4502-aa65-8b555a7b70de" />
+<img width="509" height="581" alt="image" src="https://github.com/user-attachments/assets/6d4b913e-1698-435b-9bb2-66f40ea1ab3b" />
+<img width="494" height="541" alt="image" src="https://github.com/user-attachments/assets/d2759485-717b-4b48-81e0-501cb378a78b" />
+
+
+
 
 | Champ de l'événement | Valeur observée |
 |---|---|
@@ -134,12 +134,7 @@ Le scan a produit une alerte Suricata puis une alerte **Wazuh `100150`, niveau 8
 
 Le champ `allowed` signifie que l'IDS n'a pas bloqué ce paquet. La catégorie *Attempted Information Leak* appartient à la classification de la signature et **ne prouve pas une exfiltration**. L'activité correspond ici à une reconnaissance contrôlée, sans exploitation ni compromission démontrée.
 
-**Preuves constatées durant le laboratoire :** paquets SYN visibles dans `tcpdump`, signatures ET SCAN dans Suricata, événements génériques `86601`, puis événement enrichi `100150` dans Wazuh avec ses champs source, destination, SID et MITRE.
-
 ## 7. Conclusion et limites
 
 **Résultat : détection réseau et centralisation SIEM validées.** La chaîne KALI01 → OPNsense/Suricata → agent Wazuh → WAZUH01 fonctionne, et la règle personnalisée `100150` reconnaît la signature Nmap ciblée.
 
-Cette signature dépend toutefois de caractéristiques particulières des paquets Nmap : elle ne détectera pas nécessairement tous les scans. Une détection plus générale pourrait combiner des signatures réseau, des seuils temporels et le contexte des actifs.
-
-À améliorer : limiter les ports autorisés depuis ATTACK aux besoins des futurs scénarios, conserver les captures d'alerte dans le dépôt et construire des procédures de triage/réponse SOC.
